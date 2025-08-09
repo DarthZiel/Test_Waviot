@@ -1,0 +1,63 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 20
+      timeout: 10s
+
+  web:
+    build: .
+    command: >
+      sh -c "echo POSTGRES_DB=$POSTGRES_DB &&
+             echo POSTGRES_USER=$POSTGRES_USER &&
+             echo POSTGRES_PASSWORD=$POSTGRES_PASSWORD &&
+             echo 'Ожидание готовности базы данных...' &&
+             while ! pg_isready -h $POSTGRES_HOST -p $POSTGRES_PORT -U $POSTGRES_USER -d $POSTGRES_DB; do
+               echo 'База данных недоступна, ждем 1 секунду...';
+               sleep 1;
+             done &&
+             echo 'База данных готова!' &&
+             echo 'Запуск миграций...' &&
+             python manage.py migrate &&
+             echo 'Запуск Django runserver...' &&
+             python manage.py runserver 0.0.0.0:8000"
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.dev
+    volumes:
+      - .:/app
+      - static_data:/app/staticfiles
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - /usr/local/lib/python3.13/dist-packages/django/contrib/admin/static:/usr/share/nginx/html/admin
+      - /usr/local/lib/python3.13/dist-packages/drf_yasg/static:/usr/share/nginx/html/drf_yasg
+      - .:/app/static
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
+  static_data:
