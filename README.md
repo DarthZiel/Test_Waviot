@@ -65,7 +65,8 @@ curl -X POST http://localhost:8000/api/v1/auth/token/ \
 
 ### 4. Получение списка задач с фильтром
 
-```curl -X GET "http://localhost:8000/api/v1/tasks/?status=pending" \
+```
+curl -X GET "http://localhost:8000/api/v1/tasks/?status=pending" \
 -H "Authorization: Bearer jwt_access_token"
 ```
 
@@ -73,3 +74,7 @@ curl -X POST http://localhost:8000/api/v1/auth/token/ \
 ## Запуск тестов
 
 docker compose run --rm web pytest --cov=.
+
+## Архитектура
+
+Бэкенд и БД обернуты в докер через docker-compose. Бэкенд запускается через gunicorn и проксируется через nginx
