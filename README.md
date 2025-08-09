@@ -6,8 +6,8 @@
 
 ### 1. Клонировать репозиторий
 ```bash
-git clone https://github.com/DarthZiel/task-manager.git
-cd task-manager
+git clone https://github.com/DarthZiel/Test_Waviot.git
+cd Test_Waviot
 ```
 ### 2. Создать файл .env
 ```
