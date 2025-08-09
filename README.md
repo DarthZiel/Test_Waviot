@@ -11,7 +11,7 @@ cd Test_Waviot
 ```
 ### 2. Создать файл .env
 ```
-DJANGO_ENV=dev
+DJANGO_ENV=prod
 DEBUG=True
 SECRET_KEY=your_secret_key
 POSTGRES_DB=mydatabase
